@@ -7,12 +7,12 @@ import {
 } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { to: '/dashboard',     icon: LayoutDashboard, label: 'Dashboard',      roles: [] },
-  { to: '/users',         icon: Users,           label: 'Users',          roles: [] },
-  { to: '/tenants',       icon: Building2,        label: 'Tenants',        roles: ['SuperAdmin'] },
-  { to: '/subscriptions', icon: CreditCard,       label: 'Subscription',   roles: [] },
-  { to: '/activity-logs', icon: ScrollText,       label: 'Activity Logs',  roles: [] },
-  { to: '/analytics',     icon: BarChart3,        label: 'Analytics',      roles: [] },
+  { to: '/app/dashboard',     icon: LayoutDashboard, label: 'Dashboard',      roles: [] },
+  { to: '/app/users',         icon: Users,           label: 'Users',          roles: [] },
+  { to: '/app/tenants',       icon: Building2,        label: 'Tenants',        roles: ['SuperAdmin'] },
+  { to: '/app/subscriptions', icon: CreditCard,       label: 'Subscription',   roles: [] },
+  { to: '/app/activity-logs', icon: ScrollText,       label: 'Activity Logs',  roles: [] },
+  { to: '/app/analytics',     icon: BarChart3,        label: 'Analytics',      roles: [] },
 ];
 
 export function Sidebar() {
