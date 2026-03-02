@@ -1,0 +1,230 @@
+// datasource db {
+//   provider  = "postgresql"
+//   url       = env("DATABASE_URL")
+//   directUrl = env("DIRECT_URL")
+// }
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // directUrl = env("DIRECT_URL")
+  // ↑ Uncomment if using NeonDB connection pooler (pgBouncer mode).
+  //   Set DIRECT_URL to the non-pooled NeonDB connection string.
+  //   Required for Prisma Migrate / db push through a pooler.
+}
+
+// ─── Enums ─────────────────────────────────────────────────────────────────
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  INVITED
+  SUSPENDED
+}
+
+enum SubscriptionPlan {
+  FREE
+  STARTER
+  PROFESSIONAL
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  PAUSED
+}
+
+enum MetricType {
+  API_CALL
+  FEATURE_USE
+  STORAGE_MB
+  USER_SEAT
+}
+
+// ─── Tenants ───────────────────────────────────────────────────────────────
+
+model Tenant {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  logoUrl     String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  users         User[]
+  subscriptions Subscription[]
+  activityLogs  ActivityLog[]
+  usageMetrics  UsageMetric[]
+
+  @@index([slug])
+  @@index([isActive])
+  @@map("tenants")
+}
+
+// ─── Roles ─────────────────────────────────────────────────────────────────
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users           User[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+// ─── Permissions ───────────────────────────────────────────────────────────
+
+model Permission {
+  id          String   @id @default(uuid())
+  action      String   // e.g. "users:read", "users:write", "tenants:manage"
+  description String?
+  createdAt   DateTime @default(now())
+
+  rolePermissions RolePermission[]
+
+  @@unique([action])
+  @@map("permissions")
+}
+
+// ─── Role-Permission Join ──────────────────────────────────────────────────
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  assignedAt   DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+// ─── Users ─────────────────────────────────────────────────────────────────
+
+model User {
+  id           String     @id @default(uuid())
+  tenantId     String
+  roleId       String
+  email        String
+  passwordHash String
+  firstName    String
+  lastName     String
+  status       UserStatus @default(INVITED)
+  avatarUrl    String?
+  lastLoginAt  DateTime?
+  invitedById  String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  deletedAt    DateTime?
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id])
+  role          Role           @relation(fields: [roleId], references: [id])
+  refreshTokens RefreshToken[]
+  activityLogs  ActivityLog[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([tenantId, roleId])
+  @@index([tenantId, createdAt])
+  @@map("users")
+}
+
+// ─── Refresh Tokens ────────────────────────────────────────────────────────
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  isRevoked Boolean  @default(false)
+  createdAt DateTime @default(now())
+  userAgent String?
+  ipAddress String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@map("refresh_tokens")
+}
+
+// ─── Subscriptions ─────────────────────────────────────────────────────────
+
+model Subscription {
+  id             String             @id @default(uuid())
+  tenantId       String             @unique
+  plan           SubscriptionPlan   @default(FREE)
+  status         SubscriptionStatus @default(TRIALING)
+  maxUsers       Int                @default(5)
+  maxApiCalls    Int                @default(10000)
+  maxStorageMb   Int                @default(500)
+  trialEndsAt    DateTime?
+  currentPeriodStart DateTime       @default(now())
+  currentPeriodEnd   DateTime?
+  canceledAt     DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId])
+  @@index([status])
+  @@map("subscriptions")
+}
+
+// ─── Activity Logs ─────────────────────────────────────────────────────────
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  tenantId   String
+  userId     String?
+  action     String   // e.g. "user.created", "tenant.updated"
+  resource   String   // e.g. "User", "Tenant"
+  resourceId String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  user   User?  @relation(fields: [userId], references: [id])
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, userId])
+  @@index([tenantId, action])
+  @@map("activity_logs")
+}
+
+// ─── Usage Metrics ─────────────────────────────────────────────────────────
+
+model UsageMetric {
+  id         String     @id @default(uuid())
+  tenantId   String
+  metricType MetricType
+  value      Float      @default(0)
+  date       DateTime   @db.Date
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@unique([tenantId, metricType, date])
+  @@index([tenantId, date])
+  @@index([tenantId, metricType, date])
+  @@map("usage_metrics")
+}
