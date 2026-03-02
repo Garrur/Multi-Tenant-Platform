@@ -10,8 +10,8 @@ import TenantsPage        from './pages/TenantsPage.jsx';
 import SubscriptionsPage  from './pages/SubscriptionsPage.jsx';
 import ActivityLogsPage   from './pages/ActivityLogsPage.jsx';
 import AnalyticsPage      from './pages/AnalyticsPage.jsx';
-
 import LandingPage        from './pages/LandingPage.jsx';
+import DocsPage           from './pages/DocsPage.jsx';
 
 export default function App() {
   return (
@@ -20,6 +20,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/docs" element={<DocsPage />} />
             <Route path="/login" element={<LoginPage />} />
 
             <Route

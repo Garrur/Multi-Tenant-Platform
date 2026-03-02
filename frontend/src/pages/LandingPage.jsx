@@ -60,7 +60,7 @@ export default function LandingPage() {
 
           <div className="hero-actions fade-in-up" style={{ animationDelay: '0.3s' }}>
             {user ? (
-              <button className="btn btn-primary btn-lg" onClick={() => navigate('/dashboard')}>
+              <button className="btn btn-primary btn-lg" onClick={() => navigate('/app/dashboard')}>
                 Enter Workspace <ArrowRight size={18} />
               </button>
             ) : (
@@ -68,9 +68,9 @@ export default function LandingPage() {
                 Start Building Free <ArrowRight size={18} />
               </button>
             )}
-            <a href="https://github.com/your-repo" target="_blank" rel="noreferrer" className="btn btn-lg" style={{ background: 'var(--surface) border: 1px solid var(--border)' }}>
+            <button onClick={() => navigate('/docs')} className="btn btn-lg" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
               <TerminalSquare size={18} /> View Documentation
-            </a>
+            </button>
           </div>
         </div>
 
