@@ -68,7 +68,7 @@ export default function LandingPage() {
                 Start Building Free <ArrowRight size={18} />
               </button>
             )}
-            <button onClick={() => navigate('/docs')} className="btn btn-lg" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+            <button onClick={() => navigate('/docs')} className="btn btn-lg btn-outline" style={{ background: 'transparent' }}>
               <TerminalSquare size={18} /> View Documentation
             </button>
           </div>
