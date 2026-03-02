@@ -64,7 +64,7 @@ export default function LandingPage() {
                 Enter Workspace <ArrowRight size={18} />
               </button>
             ) : (
-              <button className="btn btn-primary btn-lg" onClick={() => navigate('/login')}>
+              <button className="btn btn-primary btn-lg" onClick={() => navigate('/register')}>
                 Start Building Free <ArrowRight size={18} />
               </button>
             )}

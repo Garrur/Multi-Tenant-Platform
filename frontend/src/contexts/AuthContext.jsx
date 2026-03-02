@@ -28,6 +28,13 @@ export function AuthProvider({ children }) {
     return data.data;
   }, []);
 
+  const registerUser = useCallback(async (formData) => {
+    const { data } = await authApi.register(formData);
+    // After registration, log the user in automatically
+    await login(formData.email, formData.password);
+    return data.data;
+  }, [login]);
+
   const logout = useCallback(async () => {
     const refresh = localStorage.getItem('refreshToken');
     try { await authApi.logout(refresh); } catch {}
@@ -43,7 +50,7 @@ export function AuthProvider({ children }) {
   );
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, hasRole, hasPermission }}>
+    <AuthContext.Provider value={{ user, loading, login, registerUser, logout, hasRole, hasPermission }}>
       {children}
     </AuthContext.Provider>
   );
